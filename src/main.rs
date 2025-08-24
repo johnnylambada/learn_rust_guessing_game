@@ -11,10 +11,10 @@ fn main() {
     loop {
         println!("Please input your guess.");
 
-        let mut guess = String::new();
-
-        io::stdin()
-            .read_line(&mut guess)
+        let guess = std::io::stdin()
+            .lines()
+            .next()
+            .expect("Failed to read line")
             .expect("Failed to read line");
 
         // Try to parse the guess as a number. If it fails, print an error and continue the loop.
