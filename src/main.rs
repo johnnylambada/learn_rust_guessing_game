@@ -1,5 +1,4 @@
 use std::cmp::Ordering;
-use std::io;
 
 use rand::Rng;
 
@@ -17,7 +16,6 @@ fn main() {
             .expect("Failed to read line")
             .expect("Failed to read line");
 
-        // Try to parse the guess as a number. If it fails, print an error and continue the loop.
         let guess: u32 = match guess.trim().parse() {
             Ok(num) => num,
             Err(_) => {
