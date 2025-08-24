@@ -10,15 +10,14 @@ fn main() {
     loop {
         println!("Please input your guess.");
 
-        let guess = std::io::stdin()
+
+        let guess = match std::io::stdin()
             .lines()
             .next()
-            .expect("Failed to read line")
-            .expect("Failed to read line");
-
-        let guess: u32 = match guess.trim().parse() {
-            Ok(num) => num,
-            Err(_) => {
+            .and_then(|res| res.ok())
+            .and_then(|input| input.trim().parse::<u32>().ok()) {
+            Some(num) => num,
+            None => {
                 println!("Error: Please type a valid number!");
                 continue;
             }
