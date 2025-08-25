@@ -3,7 +3,13 @@ use crate::ui::{Ui, UiError};
 pub struct TerminalUi;
 
 impl Ui for TerminalUi {
-    fn write_output(&self, msg: &str) {
+    fn info(&self, msg: &str) {
+        println!("{}", msg);
+    }
+    fn error(&self, msg: &str) {
+        println!("{}", msg);
+    }
+    fn success(&self, msg: &str) {
         println!("{}", msg);
     }
     fn get_guess(&self) -> Result<u32, UiError> {
@@ -13,7 +19,7 @@ impl Ui for TerminalUi {
             Ok(_) => match s.trim().parse::<u32>() {
                 Ok(num) => Ok(num),
                 Err(_) => {
-                    self.write_output("Please type a valid number!");
+                    self.error("Please type a valid number!");
                     Err(UiError::Parse)
                 },
             },
