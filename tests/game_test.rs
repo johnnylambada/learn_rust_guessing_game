@@ -42,3 +42,26 @@ fn test_game_correct_guess_first_try() {
     ];
     assert_eq!(*mock_ui.outputs.borrow(), expected);
 }
+
+#[test]
+fn test_game_binary_search_to_3() {
+    // Binary search guesses: 50, 25, 12, 6, 3
+    let guesses = vec![50, 25, 12, 6, 3];
+    let mock_ui = MockUi::new(guesses);
+    let game = Game::new(3, &mock_ui);
+    game.run();
+    let expected = vec![
+        "Guess the number!",
+        "Please input your guess.",
+        "Too big!",
+        "Please input your guess.",
+        "Too big!",
+        "Please input your guess.",
+        "Too big!",
+        "Please input your guess.",
+        "Too big!",
+        "Please input your guess.",
+        "You got it!"
+    ];
+    assert_eq!(*mock_ui.outputs.borrow(), expected);
+}
