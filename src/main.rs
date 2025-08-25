@@ -1,6 +1,6 @@
 
 use rand::Rng;
-use gussing_game::ui::TerminalUi;
+use gussing_game::terminal_ui::TerminalUi;
 use gussing_game::game::Game;
 
 fn main() {
