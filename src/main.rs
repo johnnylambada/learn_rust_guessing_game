@@ -1,34 +1,33 @@
+
 use std::cmp::Ordering;
-use std::io::{BufRead};
+mod terminal;
 
 use rand::Rng;
 
 fn main() {
-    println!("Guess the number!");
+    terminal::write_output("Guess the number!");
 
     let secret_number = rand::thread_rng().gen_range(1..=100);
-    let mut lines = std::io::stdin().lock().lines();
 
     loop {
-        println!("Please input your guess.");
+        terminal::write_output("Please input your guess.");
 
-        let line = match lines.next() {
-            None => { eprintln!("\nEOF. Exiting."); break; }
-            Some(Err(e)) => { eprintln!("Read error: {e}"); continue; }
-            Some(Ok(s)) => s,
+        let line = match terminal::read_input() {
+            None => { terminal::write_output("\nEOF. Exiting."); break; }
+            Some(s) => s,
         };
 
         let guess: u32 = match line.trim().parse() {
             Ok(n) if (1..=100).contains(&n) => n,
-            Ok(_) => { println!("Enter a number between 1 and 100."); continue; }
-            Err(_) => { println!("Please type a valid number."); continue; }
+            Ok(_) => { terminal::write_output("Enter a number between 1 and 100."); continue; }
+            Err(_) => { terminal::write_output("Please type a valid number."); continue; }
         };
-        
+
         match guess.cmp(&secret_number) {
-            Ordering::Less => println!("Too small!"),
-            Ordering::Greater => println!("Too big!"),
+            Ordering::Less => terminal::write_output("Too small!"),
+            Ordering::Greater => terminal::write_output("Too big!"),
             Ordering::Equal => {
-                println!("You got it!");
+                terminal::write_output("You got it!");
                 break;
             },
         }
