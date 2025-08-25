@@ -36,7 +36,7 @@ mod tests {
 
     #[test]
     fn test_game_correct_guess_first_try() {
-        let mut mock_ui = MockUi::new(vec![50]);
+        let mock_ui = MockUi::new(vec![50]);
         let game = Game::new(50, &mock_ui);
         game.run();
         let expected = vec![
