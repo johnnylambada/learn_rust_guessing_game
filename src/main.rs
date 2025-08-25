@@ -9,21 +9,24 @@ fn main() {
     let secret_number = rand::thread_rng().gen_range(1..=100);
     let mut lines = std::io::stdin().lock().lines();
 
-
     loop {
         println!("Please input your guess.");
 
-        let guess = match lines
-            .next()
-            .and_then(|res| res.ok())
-            .and_then(|input| input.trim().parse::<u32>().ok()
-            .filter(|n| (1..=100).contains(n))
-        ) {
-            Some(num) => num,
-            None => {
-                println!("Error: Please type a valid number!");
-                continue;
-            }
+        let line = match lines.next() {
+            None => { eprintln!("\nEOF. Exiting."); break; }
+            Some(Err(e)) => { eprintln!("Read error: {e}"); continue; }
+            Some(Ok(s)) => s,
+        };
+
+        let guess = line
+            .trim()
+            .parse::<u32>()
+            .ok()
+            .filter(|n| (1..=100).contains(n));
+
+        let guess = match guess {
+            Some(n) => n,
+            None => { println!("Please enter a number between 1 and 100."); continue; }
         };
 
         match guess.cmp(&secret_number) {
