@@ -18,17 +18,12 @@ fn main() {
             Some(Ok(s)) => s,
         };
 
-        let guess = line
-            .trim()
-            .parse::<u32>()
-            .ok()
-            .filter(|n| (1..=100).contains(n));
-
-        let guess = match guess {
-            Some(n) => n,
-            None => { println!("Please enter a number between 1 and 100."); continue; }
+        let guess: u32 = match line.trim().parse() {
+            Ok(n) if (1..=100).contains(&n) => n,
+            Ok(_) => { println!("Enter a number between 1 and 100."); continue; }
+            Err(_) => { println!("Please type a valid number."); continue; }
         };
-
+        
         match guess.cmp(&secret_number) {
             Ordering::Less => println!("Too small!"),
             Ordering::Greater => println!("Too big!"),
