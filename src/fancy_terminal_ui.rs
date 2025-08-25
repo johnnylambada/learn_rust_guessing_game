@@ -1,19 +1,17 @@
 use crate::ui::{Ui, UiError};
 use crossterm::style::Stylize;
+use std::io::{stdout, Write};
 
 pub struct FancyTerminalUi;
 
 impl Ui for FancyTerminalUi {
     fn info(&self, msg: &str) {
-        use std::io::{stdout, Write};
         writeln!(stdout(), "{}", msg.grey()).unwrap();
     }
     fn error(&self, msg: &str) {
-        use std::io::{stdout, Write};
         writeln!(stdout(), "{}", msg.red()).unwrap();
     }
     fn success(&self, msg: &str) {
-        use std::io::{stdout, Write};
         writeln!(stdout(), "{}", msg.green()).unwrap();
     }
     fn get_guess(&self) -> Result<u32, UiError> {
