@@ -4,14 +4,15 @@ use std::cmp::Ordering;
 pub struct Game<'a> {
     secret_number: u32,
     ui: &'a dyn Ui,
+    guesses: i32,
 }
 
 impl<'a> Game<'a> {
     pub fn new(secret_number: u32, ui: &'a dyn Ui) -> Self {
-        Game { secret_number, ui }
+        Game { secret_number, ui, guesses: 0 }
     }
 
-    pub fn run(&self) {
+    pub fn run(&mut self) {
         self.ui.info("Guess the number!");
         loop {
             self.ui.info("Please input your guess.");
@@ -23,6 +24,7 @@ impl<'a> Game<'a> {
                     break;
                 }
             };
+            self.guesses += 1;
             if !(1..=100).contains(&guess) {
                 self.ui.error("Enter a number between 1 and 100.");
                 continue;
