@@ -1,4 +1,6 @@
 
+use rand::Rng;
+
 #[derive(Debug, PartialEq)]
 pub enum GameState {
     TooSmall,
@@ -16,7 +18,8 @@ pub struct Game {
 
 
 impl Game {
-    pub fn new(secret_number: u32) -> Self {
+    pub fn new() -> Self {
+        let secret_number = rand::thread_rng().gen_range(1..=100);
         Game { secret_number, guesses: 0 }
     }
 
@@ -35,5 +38,9 @@ impl Game {
 
     pub fn guesses(&self) -> i32 {
         self.guesses
+    }
+
+    pub fn with_secret(secret_number: u32) -> Self {
+        Game { secret_number, guesses: 0 }
     }
 }
