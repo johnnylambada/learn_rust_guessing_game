@@ -15,18 +15,18 @@ impl FancyTerminalUi {
     fn success(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.green()).unwrap();
     }
-    fn get_guess(&self) -> Result<u32, GetGuessError> {
+    fn get_guess(&self) -> Result<u32, ()> {
         let mut s = String::new();
         match std::io::stdin().read_line(&mut s) {
-            Ok(0) => Err(GetGuessError::Quit), // EOF
+            Ok(0) => Err(()), // EOF or quit
             Ok(_) => match s.trim().parse::<u32>() {
                 Ok(num) => Ok(num),
                 Err(_) => {
                     self.error("Please type a valid number!");
-                    Err(GetGuessError::Parse)
+                    Err(())
                 },
             },
-            Err(_) => Err(GetGuessError::Io),
+            Err(_) => Err(()),
         }
     }
 
@@ -40,16 +40,8 @@ impl FancyTerminalUi {
                 ui.info("Please input your guess.");
                 let guess = match ui.get_guess() {
                     Ok(n) => n,
-                    Err(GetGuessError::Parse) => {
-                        ui.error("Please type a valid number!");
-                        continue;
-                    },
-                    Err(GetGuessError::Quit) => {
-                        ui.error("\nEOF or input error. Exiting.");
-                        break;
-                    },
                     Err(_) => {
-                        ui.error("Unknown input error. Exiting.");
+                        ui.error("\nEOF or input error. Exiting.");
                         break;
                     }
                 };
@@ -74,11 +66,5 @@ impl FancyTerminalUi {
     }
 }
 
-#[derive(Debug)]
-pub enum GetGuessError {
-    Io,
-    Parse,
-    Quit,
-}
 
 // ...existing code...
