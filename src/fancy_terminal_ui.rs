@@ -1,9 +1,21 @@
-// No longer need Ui trait or UiError
+use crate::game_ui::GameUI;
 use crate::game::{Game, GameState};
 use crossterm::style::Stylize;
 use std::io::{Write, stdout};
 
 pub struct FancyTerminalUi;
+
+impl GameUI for FancyTerminalUi {
+    fn start(&self) {
+        use std::thread;
+        let handle = thread::spawn(|| {
+            let ui = FancyTerminalUi;
+            let mut game = Game::new();
+            ui.game_loop(&mut game);
+        });
+        handle.join().unwrap();
+    }
+}
 
 impl FancyTerminalUi {
     fn info(&self, msg: &str) {
