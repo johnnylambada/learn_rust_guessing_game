@@ -30,41 +30,47 @@ impl FancyTerminalUi {
         }
     }
 
-    pub fn start(&self, game: &mut crate::game::Game) {
-        self.info("Guess the number!");
-        loop {
-            self.info("Please input your guess.");
-            let guess = match self.get_guess() {
-                Ok(n) => n,
-                Err(GetGuessError::Parse) => {
-                    self.error("Please type a valid number!");
-                    continue;
-                },
-                Err(GetGuessError::Quit) => {
-                    self.error("\nEOF or input error. Exiting.");
-                    break;
-                },
-                Err(_) => {
-                    self.error("Unknown input error. Exiting.");
-                    break;
-                }
-            };
-            match game.guess(guess) {
-                crate::game::GameState::TooSmall => self.error("Too small!"),
-                crate::game::GameState::TooBig => self.error("Too big!"),
-                crate::game::GameState::Correct => {
-                    self.success("You got it!");
-                    break;
-                },
-                crate::game::GameState::Invalid => {
-                    self.error("Enter a number between 1 and 100.");
-                },
-                crate::game::GameState::Quit => {
-                    self.error("Quitting game.");
-                    break;
+    pub fn start() {
+        use std::thread;
+        let handle = thread::spawn(|| {
+            let ui = FancyTerminalUi;
+            let mut game = crate::game::Game::new();
+            ui.info("Guess the number!");
+            loop {
+                ui.info("Please input your guess.");
+                let guess = match ui.get_guess() {
+                    Ok(n) => n,
+                    Err(GetGuessError::Parse) => {
+                        ui.error("Please type a valid number!");
+                        continue;
+                    },
+                    Err(GetGuessError::Quit) => {
+                        ui.error("\nEOF or input error. Exiting.");
+                        break;
+                    },
+                    Err(_) => {
+                        ui.error("Unknown input error. Exiting.");
+                        break;
+                    }
+                };
+                match game.guess(guess) {
+                    crate::game::GameState::TooSmall => ui.error("Too small!"),
+                    crate::game::GameState::TooBig => ui.error("Too big!"),
+                    crate::game::GameState::Correct => {
+                        ui.success("You got it!");
+                        break;
+                    },
+                    crate::game::GameState::Invalid => {
+                        ui.error("Enter a number between 1 and 100.");
+                    },
+                    crate::game::GameState::Quit => {
+                        ui.error("Quitting game.");
+                        break;
+                    }
                 }
             }
-        }
+        });
+        handle.join().unwrap();
     }
 }
 
