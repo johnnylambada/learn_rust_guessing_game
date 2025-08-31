@@ -65,6 +65,3 @@ impl FancyTerminalUi {
         handle.join().unwrap();
     }
 }
-
-
-// ...existing code...
