@@ -9,7 +9,7 @@
 use eframe::{egui, App};
 use crate::game::{Game as Engine, GameState};
 
-pub fn run_gui() -> eframe::Result<()> {
+pub fn start() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([420.0, 260.0])
@@ -21,18 +21,18 @@ pub fn run_gui() -> eframe::Result<()> {
     eframe::run_native(
         "Guess the Number (egui)",
         options,
-        Box::new(|_cc| Box::new(Game::new())),
+    Box::new(|_cc| Box::new(UIState::new())),
     )
 }
 
 
-struct Game {
+struct UIState {
     guess: String,
     message: String,
     engine: Engine,
 }
 
-impl Game {
+impl UIState {
     fn new() -> Self {
         Self {
             guess: String::new(),
@@ -48,14 +48,11 @@ impl Game {
     }
 
     fn reveal(&self) -> u32 {
-        // Access the secret number for cheat/reveal
-        // This requires making secret_number pub or adding a getter in game.rs if you want to avoid pub
-        // For now, let's assume you want to add a getter: pub fn secret(&self) -> u32 { self.secret_number }
         self.engine.secret()
     }
 }
 
-impl App for Game {
+impl App for UIState {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.heading("Guess the Number");

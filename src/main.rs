@@ -7,7 +7,7 @@ fn main() {
     match args.next().as_deref() {
         Some("--gui") | Some("gui") => {
             // Run GUI version
-            if let Err(e) = gui_game::run_gui() {
+            if let Err(e) = gui_game::start() {
                 eprintln!("GUI error: {e}");
             }
         }
