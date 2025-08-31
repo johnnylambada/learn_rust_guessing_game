@@ -6,16 +6,16 @@ pub struct FancyTerminalUi;
 
 
 impl FancyTerminalUi {
-    pub fn info(&self, msg: &str) {
+    fn info(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.grey()).unwrap();
     }
-    pub fn error(&self, msg: &str) {
+    fn error(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.red()).unwrap();
     }
-    pub fn success(&self, msg: &str) {
+    fn success(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.green()).unwrap();
     }
-    pub fn get_guess(&self) -> Result<u32, GetGuessError> {
+    fn get_guess(&self) -> Result<u32, GetGuessError> {
         let mut s = String::new();
         match std::io::stdin().read_line(&mut s) {
             Ok(0) => Err(GetGuessError::Quit), // EOF
@@ -30,7 +30,7 @@ impl FancyTerminalUi {
         }
     }
 
-    pub fn run_game_loop(&self, game: &mut crate::game::Game) {
+    pub fn start(&self, game: &mut crate::game::Game) {
         self.info("Guess the number!");
         loop {
             self.info("Please input your guess.");

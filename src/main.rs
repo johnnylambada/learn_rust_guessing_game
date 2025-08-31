@@ -6,5 +6,5 @@ fn main() {
     let mut game = Game::new();
 
     // Only FancyTerminalUi is available now
-    FancyTerminalUi.run_game_loop(&mut game);
+    FancyTerminalUi.start(&mut game);
 }
