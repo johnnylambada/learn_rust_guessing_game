@@ -1,5 +1,6 @@
 // No longer need Ui trait or UiError
 use crossterm::style::Stylize;
+use crate::game::{Game, GameState};
 use std::io::{stdout, Write};
 
 pub struct FancyTerminalUi;
@@ -42,16 +43,16 @@ impl FancyTerminalUi {
                 }
             };
             match game.guess(guess) {
-                crate::game::GameState::TooSmall => self.error("Too small!"),
-                crate::game::GameState::TooBig => self.error("Too big!"),
-                crate::game::GameState::Correct => {
+                GameState::TooSmall => self.error("Too small!"),
+                GameState::TooBig => self.error("Too big!"),
+                GameState::Correct => {
                     self.success("You got it!");
                     break;
                 },
-                crate::game::GameState::Invalid => {
+                GameState::Invalid => {
                     self.error("Enter a number between 1 and 100.");
                 },
-                crate::game::GameState::Quit => {
+                GameState::Quit => {
                     self.error("Quitting game.");
                     break;
                 }
@@ -63,7 +64,7 @@ impl FancyTerminalUi {
         use std::thread;
         let handle = thread::spawn(|| {
             let ui = FancyTerminalUi;
-            let mut game = crate::game::Game::new();
+            let mut game = Game::new();
             ui.game_loop(&mut game);
         });
         handle.join().unwrap();
