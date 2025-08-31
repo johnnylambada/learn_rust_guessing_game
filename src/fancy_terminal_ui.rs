@@ -1,47 +1,46 @@
-use crate::ui::{Ui, UiError};
+// No longer need Ui trait or UiError
 use crossterm::style::Stylize;
 use std::io::{stdout, Write};
 
 pub struct FancyTerminalUi;
 
-impl Ui for FancyTerminalUi {
-    fn info(&self, msg: &str) {
+
+impl FancyTerminalUi {
+    pub fn info(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.grey()).unwrap();
     }
-    fn error(&self, msg: &str) {
+    pub fn error(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.red()).unwrap();
     }
-    fn success(&self, msg: &str) {
+    pub fn success(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.green()).unwrap();
     }
-    fn get_guess(&self) -> Result<u32, UiError> {
+    pub fn get_guess(&self) -> Result<u32, GetGuessError> {
         let mut s = String::new();
         match std::io::stdin().read_line(&mut s) {
-            Ok(0) => Err(UiError::Quit), // EOF
+            Ok(0) => Err(GetGuessError::Quit), // EOF
             Ok(_) => match s.trim().parse::<u32>() {
                 Ok(num) => Ok(num),
                 Err(_) => {
                     self.error("Please type a valid number!");
-                    Err(UiError::Parse)
+                    Err(GetGuessError::Parse)
                 },
             },
-            Err(_) => Err(UiError::Io),
+            Err(_) => Err(GetGuessError::Io),
         }
     }
-}
 
-impl FancyTerminalUi {
     pub fn run_game_loop(&self, game: &mut crate::game::Game) {
         self.info("Guess the number!");
         loop {
             self.info("Please input your guess.");
             let guess = match self.get_guess() {
                 Ok(n) => n,
-                Err(UiError::Parse) => {
+                Err(GetGuessError::Parse) => {
                     self.error("Please type a valid number!");
                     continue;
                 },
-                Err(UiError::Quit) => {
+                Err(GetGuessError::Quit) => {
                     self.error("\nEOF or input error. Exiting.");
                     break;
                 },
@@ -68,3 +67,12 @@ impl FancyTerminalUi {
         }
     }
 }
+
+#[derive(Debug)]
+pub enum GetGuessError {
+    Io,
+    Parse,
+    Quit,
+}
+
+// ...existing code...
