@@ -1,6 +1,4 @@
-
 use gussing_game::game::{Game, GameState};
-
 
 #[test]
 fn test_game_correct_guess_first_try() {
@@ -9,7 +7,6 @@ fn test_game_correct_guess_first_try() {
     assert_eq!(result, GameState::Correct);
     assert_eq!(game.guesses(), 1);
 }
-
 
 #[test]
 fn test_game_binary_search_to_3() {

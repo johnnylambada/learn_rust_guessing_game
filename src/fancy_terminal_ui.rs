@@ -1,10 +1,9 @@
 // No longer need Ui trait or UiError
-use crossterm::style::Stylize;
 use crate::game::{Game, GameState};
-use std::io::{stdout, Write};
+use crossterm::style::Stylize;
+use std::io::{Write, stdout};
 
 pub struct FancyTerminalUi;
-
 
 impl FancyTerminalUi {
     fn info(&self, msg: &str) {
@@ -16,6 +15,7 @@ impl FancyTerminalUi {
     fn success(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.green()).unwrap();
     }
+
     fn get_guess(&self) -> Result<u32, ()> {
         let mut s = String::new();
         match std::io::stdin().read_line(&mut s) {
@@ -25,7 +25,7 @@ impl FancyTerminalUi {
                 Err(_) => {
                     self.error("Please type a valid number!");
                     Err(())
-                },
+                }
             },
             Err(_) => Err(()),
         }
@@ -48,10 +48,10 @@ impl FancyTerminalUi {
                 GameState::Correct => {
                     self.success("You got it!");
                     break;
-                },
+                }
                 GameState::Invalid => {
                     self.error("Enter a number between 1 and 100.");
-                },
+                }
                 GameState::Quit => {
                     self.error("Quitting game.");
                     break;
