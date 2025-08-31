@@ -40,6 +40,10 @@ impl Game {
         self.guesses
     }
 
+    pub fn secret(&self) -> u32 {
+        self.secret_number
+    }
+
     pub fn with_secret(secret_number: u32) -> Self {
         Game {
             secret_number,

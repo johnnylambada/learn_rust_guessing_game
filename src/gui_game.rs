@@ -7,7 +7,7 @@
 //! - Uses eframe's wgpu backend (Metal on macOS).
 
 use eframe::{egui, App};
-use rand::Rng;
+use crate::game::{Game as Engine, GameState};
 
 pub fn run_gui() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
@@ -25,30 +25,33 @@ pub fn run_gui() -> eframe::Result<()> {
     )
 }
 
-#[derive(Default)]
+
 struct Game {
-    /// Text field where the user types the guess.
     guess: String,
-    /// Message shown under the input (tips / win/lose feedback).
     message: String,
-    /// Secret number in [1, 100].
-    secret: u32,
-    /// Number of attempts in the current round.
-    attempts: u32,
+    engine: Engine,
 }
 
 impl Game {
     fn new() -> Self {
-        let mut g = Self::default();
-        g.reset_secret();
-        g
+        Self {
+            guess: String::new(),
+            message: String::new(),
+            engine: Engine::new(),
+        }
     }
 
     fn reset_secret(&mut self) {
-        self.secret = rand::thread_rng().gen_range(1..=100);
-        self.attempts = 0;
+        self.engine = Engine::new();
         self.message.clear();
         self.guess.clear();
+    }
+
+    fn reveal(&self) -> u32 {
+        // Access the secret number for cheat/reveal
+        // This requires making secret_number pub or adding a getter in game.rs if you want to avoid pub
+        // For now, let's assume you want to add a getter: pub fn secret(&self) -> u32 { self.secret_number }
+        self.engine.secret()
     }
 }
 
@@ -75,21 +78,22 @@ impl App for Game {
                 let clicked_button = ui.button("Guess").clicked();
 
                 if pressed_enter || clicked_button {
-                    // Try parse
                     match self.guess.trim().parse::<u32>() {
-                        Ok(n) if (1..=100).contains(&n) => {
-                            self.attempts += 1;
-                            if n == self.secret {
-                                self.message = format!("🎉 You got it in {attempts} attempts!", attempts=self.attempts);
-                            } else if n < self.secret {
+                        Ok(n) => match self.engine.guess(n) {
+                            GameState::Correct => {
+                                self.message = format!("🎉 You got it in {} attempts!", self.engine.guesses());
+                            }
+                            GameState::TooSmall => {
                                 self.message = "Too low. Try a higher number.".to_owned();
-                            } else {
+                            }
+                            GameState::TooBig => {
                                 self.message = "Too high. Try a lower number.".to_owned();
                             }
-                        }
-                        Ok(_) => {
-                            self.message = "Enter a number between 1 and 100.".to_owned();
-                        }
+                            GameState::Invalid => {
+                                self.message = "Enter a number between 1 and 100.".to_owned();
+                            }
+                            _ => {}
+                        },
                         Err(_) => {
                             self.message = "Please type a valid number.".to_owned();
                         }
@@ -107,9 +111,9 @@ impl App for Game {
                     self.message = "Picked a new number!".to_owned();
                 }
                 if ui.button("Reveal").clicked() {
-                    self.message = format!("(Cheat) Secret is {}", self.secret);
+                    self.message = format!("(Cheat) Secret is {}", self.reveal());
                 }
-                ui.label(format!("Attempts: {}", self.attempts));
+                ui.label(format!("Attempts: {}", self.engine.guesses()));
             });
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
