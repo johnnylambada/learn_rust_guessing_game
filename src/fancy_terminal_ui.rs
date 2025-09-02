@@ -3,18 +3,15 @@ use crate::game_ui::GameUI;
 use crossterm::style::Stylize;
 use std::io::{Write, stdout};
 
-pub struct FancyTerminalUi;
-
-impl GameUI for FancyTerminalUi {
-    fn start(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let ui = FancyTerminalUi;
-        let mut game = Game::new();
-        ui.game_loop(&mut game);
-        Ok(())
-    }
+pub struct FancyTerminalUi {
+    game: Game,
 }
 
 impl FancyTerminalUi {
+    pub fn new() -> Self {
+        Self { game: Game::new() }
+    }
+
     fn info(&self, msg: &str) {
         writeln!(stdout(), "{}", msg.grey()).unwrap();
     }
@@ -40,7 +37,7 @@ impl FancyTerminalUi {
         }
     }
 
-    fn game_loop(&self, game: &mut crate::game::Game) {
+    fn game_loop(&mut self) {
         self.info("Guess the number!");
         loop {
             self.info("Please input your guess.");
@@ -51,7 +48,7 @@ impl FancyTerminalUi {
                     break;
                 }
             };
-            match game.guess(guess) {
+            match self.game.guess(guess) {
                 GameState::TooSmall => self.error("Too small!"),
                 GameState::TooBig => self.error("Too big!"),
                 GameState::Correct => {
@@ -68,14 +65,12 @@ impl FancyTerminalUi {
             }
         }
     }
+}
 
-    pub fn start() {
-        use std::thread;
-        let handle = thread::spawn(|| {
-            let ui = FancyTerminalUi;
-            let mut game = Game::new();
-            ui.game_loop(&mut game);
-        });
-        handle.join().unwrap();
+impl GameUI for FancyTerminalUi {
+    fn start(&self) -> Result<(), Box<dyn std::error::Error>> {
+        let mut ui = FancyTerminalUi::new();
+        ui.game_loop();
+        Ok(())
     }
 }
