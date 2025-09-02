@@ -44,7 +44,7 @@ impl Game {
         self.secret_number
     }
 
-    pub fn with_secret(secret_number: u32) -> Self {
+    pub fn new_with_secret(secret_number: u32) -> Self {
         Game {
             secret_number,
             guesses: 0,
