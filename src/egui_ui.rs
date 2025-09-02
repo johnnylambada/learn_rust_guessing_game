@@ -3,8 +3,6 @@ use crate::game_ui::GameUI;
 use crate::game::{Game, GameState};
 use eframe::{App, egui};
 
-// ...existing code...
-
 pub struct EguiUi {
     guess: String,
     message: String,
