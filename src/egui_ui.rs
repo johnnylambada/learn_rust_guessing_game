@@ -5,13 +5,13 @@ use eframe::{App, egui};
 
 // ...existing code...
 
-pub struct UIState {
+pub struct EguiUi {
     guess: String,
     message: String,
     game: Game,
 }
 
-impl UIState {
+impl EguiUi {
     pub fn new() -> Self {
         Self {
             guess: String::new(),
@@ -31,7 +31,7 @@ impl UIState {
     }
 }
 
-impl GameUI for UIState {
+impl GameUI for EguiUi {
     fn start(&self) -> Result<(), Box<dyn std::error::Error>> {
         let options = eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
@@ -43,13 +43,13 @@ impl GameUI for UIState {
         eframe::run_native(
             "Guess the Number (egui)",
             options,
-            Box::new(|_cc| Box::new(UIState::new())),
+            Box::new(|_cc| Box::new(EguiUi::new())),
         )
         .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)
     }
 }
 
-impl App for UIState {
+impl App for EguiUi {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.heading("Guess the Number");
