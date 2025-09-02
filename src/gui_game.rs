@@ -1,16 +1,16 @@
-use crate::gui_game_ui::GameUI;
+use crate::game_ui::GameUI;
 
-use crate::game::{Game, GameState};
+use crate::game::{Game as Engine, GameState};
 use eframe::{App, egui};
 
-pub fn start() -> eframe::Result<()> {
+pub fn start() -> Result<(), Box<dyn std::error::Error>> {
     UIState::start()
 }
 
 struct UIState {
     guess: String,
     message: String,
-    game: Game,
+    engine: Engine,
 }
 
 impl UIState {
@@ -18,23 +18,23 @@ impl UIState {
         Self {
             guess: String::new(),
             message: String::new(),
-            game: Game::new(),
+            engine: Engine::new(),
         }
     }
 
     fn reset_secret(&mut self) {
-        self.game = Game::new();
+        self.engine = Engine::new();
         self.message.clear();
         self.guess.clear();
     }
 
     fn reveal(&self) -> u32 {
-        self.game.secret()
+        self.engine.secret()
     }
 }
 
 impl GameUI for UIState {
-    fn start() -> eframe::Result<()> {
+    fn start() -> Result<(), Box<dyn std::error::Error>> {
         let options = eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
                 .with_inner_size([420.0, 260.0])
@@ -47,6 +47,7 @@ impl GameUI for UIState {
             options,
             Box::new(|_cc| Box::new(UIState::new())),
         )
+        .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)
     }
 }
 
@@ -74,9 +75,9 @@ impl App for UIState {
 
                 if pressed_enter || clicked_button {
                     match self.guess.trim().parse::<u32>() {
-                        Ok(n) => match self.game.guess(n) {
+                        Ok(n) => match self.engine.guess(n) {
                             GameState::Correct => {
-                                self.message = format!("🎉 You got it in {} attempts!", self.game.guesses());
+                                self.message = format!("🎉 You got it in {} attempts!", self.engine.guesses());
                             }
                             GameState::TooSmall => {
                                 self.message = "Too low. Try a higher number.".to_owned();
@@ -108,7 +109,7 @@ impl App for UIState {
                 if ui.button("Reveal").clicked() {
                     self.message = format!("(Cheat) Secret is {}", self.reveal());
                 }
-                ui.label(format!("Attempts: {}", self.game.guesses()));
+                ui.label(format!("Attempts: {}", self.engine.guesses()));
             });
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
