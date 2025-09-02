@@ -1,6 +1,6 @@
 use crate::game_ui::GameUI;
 
-use crate::game::{Game as Engine, GameState};
+use crate::game::{Game, GameState};
 use eframe::{App, egui};
 
 // ...existing code...
@@ -8,7 +8,7 @@ use eframe::{App, egui};
 pub struct UIState {
     guess: String,
     message: String,
-    engine: Engine,
+    game: Game,
 }
 
 impl UIState {
@@ -16,18 +16,18 @@ impl UIState {
         Self {
             guess: String::new(),
             message: String::new(),
-            engine: Engine::new(),
+            game: Game::new(),
         }
     }
 
     fn reset_secret(&mut self) {
-        self.engine = Engine::new();
+        self.game = Game::new();
         self.message.clear();
         self.guess.clear();
     }
 
     fn reveal(&self) -> u32 {
-        self.engine.secret()
+        self.game.secret()
     }
 }
 
@@ -73,9 +73,9 @@ impl App for UIState {
 
                 if pressed_enter || clicked_button {
                     match self.guess.trim().parse::<u32>() {
-                        Ok(n) => match self.engine.guess(n) {
+                        Ok(n) => match self.game.guess(n) {
                             GameState::Correct => {
-                                self.message = format!("🎉 You got it in {} attempts!", self.engine.guesses());
+                                self.message = format!("🎉 You got it in {} attempts!", self.game.guesses());
                             }
                             GameState::TooSmall => {
                                 self.message = "Too low. Try a higher number.".to_owned();
@@ -107,7 +107,7 @@ impl App for UIState {
                 if ui.button("Reveal").clicked() {
                     self.message = format!("(Cheat) Secret is {}", self.reveal());
                 }
-                ui.label(format!("Attempts: {}", self.engine.guesses()));
+                ui.label(format!("Attempts: {}", self.game.guesses()));
             });
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
