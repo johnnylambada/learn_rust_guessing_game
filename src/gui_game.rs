@@ -3,18 +3,16 @@ use crate::game_ui::GameUI;
 use crate::game::{Game as Engine, GameState};
 use eframe::{App, egui};
 
-pub fn start() -> Result<(), Box<dyn std::error::Error>> {
-    UIState::start()
-}
+// ...existing code...
 
-struct UIState {
+pub struct UIState {
     guess: String,
     message: String,
     engine: Engine,
 }
 
 impl UIState {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             guess: String::new(),
             message: String::new(),
@@ -34,7 +32,7 @@ impl UIState {
 }
 
 impl GameUI for UIState {
-    fn start() -> Result<(), Box<dyn std::error::Error>> {
+    fn start(&self) -> Result<(), Box<dyn std::error::Error>> {
         let options = eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default()
                 .with_inner_size([420.0, 260.0])

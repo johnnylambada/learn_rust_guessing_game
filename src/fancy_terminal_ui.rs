@@ -6,14 +6,10 @@ use std::io::{Write, stdout};
 pub struct FancyTerminalUi;
 
 impl GameUI for FancyTerminalUi {
-    fn start() -> Result<(), Box<dyn std::error::Error>> {
-        use std::thread;
-        let handle = thread::spawn(|| {
-            let ui = FancyTerminalUi;
-            let mut game = Game::new();
-            ui.game_loop(&mut game);
-        });
-        handle.join().unwrap();
+    fn start(&self) -> Result<(), Box<dyn std::error::Error>> {
+        let ui = FancyTerminalUi;
+        let mut game = Game::new();
+        ui.game_loop(&mut game);
         Ok(())
     }
 }

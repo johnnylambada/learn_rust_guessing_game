@@ -1,19 +1,15 @@
+use gussing_game::game_ui::GameUI;
 use gussing_game::fancy_terminal_ui::FancyTerminalUi;
-use gussing_game::gui_game;
+use gussing_game::gui_game::UIState;
 
 fn main() {
     let mut args = std::env::args();
     let _exe = args.next(); // skip executable name
-    match args.next().as_deref() {
-        Some("--gui") | Some("gui") => {
-            // Run GUI version
-            if let Err(e) = gui_game::start() {
-                eprintln!("GUI error: {e}");
-            }
-        }
-        _ => {
-            // Run terminal version
-            FancyTerminalUi::start();
-        }
+    let ui: Box<dyn GameUI> = match args.next().as_deref() {
+        Some("--gui") | Some("gui") => Box::new(UIState::new()),
+        _ => Box::new(FancyTerminalUi),
+    };
+    if let Err(e) = ui.start() {
+        eprintln!("Error: {e}");
     }
 }

@@ -1,3 +1,3 @@
 pub trait GameUI {
-    fn start() -> Result<(), Box<dyn std::error::Error>>;
+    fn start(&self) -> Result<(), Box<dyn std::error::Error>>;
 }
