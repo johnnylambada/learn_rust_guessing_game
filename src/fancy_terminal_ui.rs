@@ -1,5 +1,5 @@
-use crate::game_ui::GameUI;
 use crate::game::{Game, GameState};
+use crate::game_ui::GameUI;
 use crossterm::style::Stylize;
 use std::io::{Write, stdout};
 

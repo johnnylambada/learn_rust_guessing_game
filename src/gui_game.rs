@@ -1,35 +1,16 @@
-//! A tiny "Guess the Number" game using egui/eframe.
-//!
-//! Run with: `cargo run`
-//!
-//! Notes:
-//! - No extra native dependencies required on macOS.
-//! - Uses eframe's wgpu backend (Metal on macOS).
+use crate::gui_game_ui::GameUI;
 
-use eframe::{egui, App};
-use crate::game::{Game as Engine, GameState};
+use crate::game::{Game, GameState};
+use eframe::{App, egui};
 
 pub fn start() -> eframe::Result<()> {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([420.0, 260.0])
-            .with_min_inner_size([380.0, 220.0])
-            .with_title("Guess the Number (egui)"),
-        ..Default::default()
-    };
-
-    eframe::run_native(
-        "Guess the Number (egui)",
-        options,
-    Box::new(|_cc| Box::new(UIState::new())),
-    )
+    UIState::start()
 }
-
 
 struct UIState {
     guess: String,
     message: String,
-    engine: Engine,
+    game: Game,
 }
 
 impl UIState {
@@ -37,18 +18,35 @@ impl UIState {
         Self {
             guess: String::new(),
             message: String::new(),
-            engine: Engine::new(),
+            game: Game::new(),
         }
     }
 
     fn reset_secret(&mut self) {
-        self.engine = Engine::new();
+        self.game = Game::new();
         self.message.clear();
         self.guess.clear();
     }
 
     fn reveal(&self) -> u32 {
-        self.engine.secret()
+        self.game.secret()
+    }
+}
+
+impl GameUI for UIState {
+    fn start() -> eframe::Result<()> {
+        let options = eframe::NativeOptions {
+            viewport: egui::ViewportBuilder::default()
+                .with_inner_size([420.0, 260.0])
+                .with_min_inner_size([380.0, 220.0])
+                .with_title("Guess the Number (egui)"),
+            ..Default::default()
+        };
+        eframe::run_native(
+            "Guess the Number (egui)",
+            options,
+            Box::new(|_cc| Box::new(UIState::new())),
+        )
     }
 }
 
@@ -76,9 +74,9 @@ impl App for UIState {
 
                 if pressed_enter || clicked_button {
                     match self.guess.trim().parse::<u32>() {
-                        Ok(n) => match self.engine.guess(n) {
+                        Ok(n) => match self.game.guess(n) {
                             GameState::Correct => {
-                                self.message = format!("🎉 You got it in {} attempts!", self.engine.guesses());
+                                self.message = format!("🎉 You got it in {} attempts!", self.game.guesses());
                             }
                             GameState::TooSmall => {
                                 self.message = "Too low. Try a higher number.".to_owned();
@@ -110,7 +108,7 @@ impl App for UIState {
                 if ui.button("Reveal").clicked() {
                     self.message = format!("(Cheat) Secret is {}", self.reveal());
                 }
-                ui.label(format!("Attempts: {}", self.engine.guesses()));
+                ui.label(format!("Attempts: {}", self.game.guesses()));
             });
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
