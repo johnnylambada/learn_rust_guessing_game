@@ -1,6 +1,9 @@
-use gussing_game::egui_ui::EguiUi;
-use gussing_game::fancy_terminal_ui::FancyTerminalUi;
-use gussing_game::game_ui::GameUI;
+mod egui_ui;
+mod fancy_terminal_ui;
+
+use egui_ui::EguiUi;
+use fancy_terminal_ui::FancyTerminalUi;
+use common::game_ui::GameUI;
 
 fn main() {
     let mut args = std::env::args();

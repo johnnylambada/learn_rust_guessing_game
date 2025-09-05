@@ -1,4 +1,4 @@
-use gussing_game::game::{Game, GameState};
+use common::game::{Game, GameState};
 
 #[test]
 fn test_game_correct_guess_first_try() {

@@ -1,6 +1,5 @@
-use crate::game_ui::GameUI;
-
-use crate::game::{Game, GameState};
+use common::game_ui::GameUI;
+use common::game::{Game, GameState};
 use eframe::{App, egui};
 
 pub struct EguiUi {
