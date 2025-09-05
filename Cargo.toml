@@ -3,5 +3,6 @@
 members = [
 	"common",
 	"local"
+	,"web"
 ]
 resolver = "2"

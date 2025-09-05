@@ -1,6 +1,6 @@
 use rand::Rng;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum GameState {
     TooSmall,
     TooBig,
@@ -9,6 +9,7 @@ pub enum GameState {
     Quit,
 }
 
+#[derive(Debug, PartialEq, Clone)]
 pub struct Game {
     secret_number: u32,
     guesses: i32,
