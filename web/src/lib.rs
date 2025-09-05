@@ -1,4 +1,5 @@
 use leptos::{component, IntoView, create_rw_signal, view, event_target_value, SignalGet, SignalSet, SignalUpdate, ev::MouseEvent};
+use wasm_bindgen::prelude::*;
 use common::game::{Game, GameState};
 
 #[component]
@@ -80,6 +81,7 @@ pub fn GuessingGame() -> impl IntoView {
     }
 }
 
+#[wasm_bindgen(start)]
 pub fn main() {
     leptos::mount_to_body(|| view! { <GuessingGame /> })
 }

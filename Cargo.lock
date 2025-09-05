@@ -4276,6 +4276,7 @@ dependencies = [
  "leptos",
  "leptos_meta",
  "leptos_router",
+ "wasm-bindgen",
 ]
 
 [[package]]
