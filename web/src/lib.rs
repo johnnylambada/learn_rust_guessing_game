@@ -60,7 +60,7 @@ pub fn GuessingGame() -> impl IntoView {
         }
     };
 
-    view! { cx,
+    view! {
         <main>
             <h1>"Guess the Number"</h1>
             <p>"I picked a number between 1 and 100. Type your guess and press Enter or click Guess."</p>
