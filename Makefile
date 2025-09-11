@@ -37,7 +37,7 @@ start-gui:
 start-terminal:
 	cargo run -p local
 
-web-start:
+start-web:
 	(cd web && trunk serve --open)
 
 
