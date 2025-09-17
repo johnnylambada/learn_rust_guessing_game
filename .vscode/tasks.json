@@ -9,6 +9,16 @@
 				"$rustc"
 			],
 			"group": "build"
+		},
+		{
+			"label": "build Rust guessing gamer",
+			"type": "shell",
+			"command": "cargo build",
+			"args": [],
+			"problemMatcher": [
+				"$rustc"
+			],
+			"group": "build"
 		}
 	]
 }
